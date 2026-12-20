@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Analytics & Readiness{% endblock %}
+{% block page_title %}Analytics &amp; Readiness Dashboard{% endblock %}
+{% block page_subtitle %}Real statistics derived directly from your SQLite study records — no fabricated metrics or exam predictions{% endblock %}
+
+{% block content %}
+<div class="grid grid-4 mb-16">
+  <div class="stat-card">
+    <div>
+      <div class="stat-label">Overall Syllabus Completion</div>
+      <div id="anSyllabusPct" class="stat-value">0%</div>
+      <div id="anTopicsMeta" class="stat-meta">0 / 0 topics</div>
+    </div>
+    <div class="stat-icon purple"><i data-lucide="book-open-check"></i></div>
+  </div>
+  <div class="stat-card">
+    <div>
+      <div class="stat-label">Study Consistency (14d)</div>
+      <div id="anConsistencyPct" class="stat-value">0%</div>
+      <div id="anActiveDaysMeta" class="stat-meta">0 of 14 active days</div>
+    </div>
+    <div class="stat-icon teal"><i data-lucide="flame"></i></div>
+  </div>
+  <div class="stat-card">
+    <div>
+      <div class="stat-label">Upcoming 7-Day Workload</div>
+      <div id="anWorkloadHrs" class="stat-value">0h</div>
+      <div class="stat-meta">Scheduled in timetable</div>
+    </div>
+    <div class="stat-icon navy"><i data-lucide="calendar-range"></i></div>
+  </div>
+  <div class="stat-card">
+    <div>
+      <div class="stat-label">Tasks Completed</div>
+      <div id="anTasksDone" class="stat-value">0 / 0</div>
+      <div id="anRevMeta" class="stat-meta">0 revisions due</div>
+    </div>
+    <div class="stat-icon amber"><i data-lucide="check-circle"></i></div>
+  </div>
+</div>
+
+<div class="grid grid-2 mb-16">
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title"><i data-lucide="line-chart"></i>14-Day Study-Hour Trend</h3>
+        <div class="card-subtitle">Actual vs planned study hours per day</div>
+      </div>
+    </div>
+    <div class="chart-box">
+      <canvas id="trend14Chart"></canvas>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title"><i data-lucide="bar-chart-3"></i>Upcoming 7-Day Workload</h3>
+        <div class="card-subtitle">Scheduled study hours per day</div>
+      </div>
+    </div>
+    <div class="chart-box">
+      <canvas id="upcomingWorkloadChart"></canvas>
+    </div>
+  </section>
+</div>
+
+<div class="grid grid-2">
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title"><i data-lucide="layers"></i>Subject-Wise Syllabus Completion</h3>
+        <div class="card-subtitle">Actual completed topics divided by total topics</div>
+      </div>
+    </div>
+    <div class="chart-box">
+      <canvas id="subjectCompletionChart"></canvas>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title"><i data-lucide="pie-chart"></i>Completed vs Pending Tasks</h3>
+        <div class="card-subtitle">Current task counts stored in SQLite</div>
+      </div>
+    </div>
+    <div class="chart-box">
+      <canvas id="tasksBreakdownChart"></canvas>
+    </div>
+  </section>
+</div>
+
+<div class="info-banner mt-20">
+  <i data-lucide="shield-check" style="flex-shrink:0; margin-top:2px;"></i>
+  <div>
+    <strong>Transparency Note:</strong> StudySync displays only factual counts and ratios computed from your stored topics, tasks, revisions, and study sessions. It intentionally does <strong>not</strong> display fabricated readiness percentages or claim to predict examination results. Future machine-learning duration prediction hooks live cleanly in <code>scheduler/ml_interface.py</code>.
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analytics.js') }}" defer></script>
+{% endblock %}

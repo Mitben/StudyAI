@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Task Management{% endblock %}
+{% block page_title %}Task Management{% endblock %}
+{% block page_subtitle %}Create, prioritize, edit, and complete assignments, exams, revisions, and study tasks{% endblock %}
+
+{% block topbar_actions %}
+  <button id="openAddTaskBtn" type="button" class="btn btn-primary">
+    <i data-lucide="plus"></i><span>New Task</span>
+  </button>
+{% endblock %}
+
+{% block content %}
+<section class="card mb-16">
+  <div class="filter-bar">
+    <select id="filterStatus" aria-label="Filter by status">
+      <option value="all">All Statuses</option>
+      <option value="pending">Pending / In Progress</option>
+      <option value="completed">Completed</option>
+    </select>
+    <select id="filterSubject" aria-label="Filter by subject">
+      <option value="">All Subjects</option>
+    </select>
+    <select id="filterCategory" aria-label="Filter by category">
+      <option value="all">All Categories</option>
+      <option value="examination">Examination</option>
+      <option value="assignment">Assignment</option>
+      <option value="revision">Revision</option>
+      <option value="general study">General Study</option>
+    </select>
+    <span id="taskCountLabel" style="margin-left:auto; font-size:12.5px; color:var(--text-muted);"></span>
+  </div>
+</section>
+
+<section class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:42px;">Done</th>
+          <th>Task</th>
+          <th>Subject</th>
+          <th>Category</th>
+          <th>Deadline</th>
+          <th>Est. Time</th>
+          <th>Priority / Score</th>
+          <th>Status</th>
+          <th style="text-align:right;">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tasksTableBody">
+        <tr><td colspan="9" class="empty-state">Loading tasks...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Task Create / Edit Modal -->
+<div id="taskModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3 id="taskModalTitle" class="card-title">Create Task</h3>
+      <button type="button" class="btn btn-icon btn-outline" data-close-modal="taskModal">&times;</button>
+    </div>
+    <form id="taskForm" class="form-grid">
+      <input type="hidden" id="taskEditId" />
+      <div class="form-group full">
+        <label for="taskTitle">Task Name *</label>
+        <input id="taskTitle" type="text" required placeholder="e.g., Complete Graph Algorithms Worksheet" />
+      </div>
+      <div class="form-group">
+        <label for="taskSubjectId">Subject *</label>
+        <select id="taskSubjectId" required></select>
+      </div>
+      <div class="form-group">
+        <label for="taskTopicId">Linked Topic (optional)</label>
+        <select id="taskTopicId">
+          <option value="">None</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="taskCategory">Category *</label>
+        <select id="taskCategory" required>
+          <option value="assignment">Assignment</option>
+          <option value="examination">Examination</option>
+          <option value="revision">Revision</option>
+          <option value="general study">General Study</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="taskDeadline">Deadline *</label>
+        <input id="taskDeadline" type="date" required />
+      </div>
+      <div class="form-group">
+        <label for="taskMinutes">Estimated Time (minutes) *</label>
+        <input id="taskMinutes" type="number" min="15" max="1200" value="60" required />
+      </div>
+      <div class="form-group">
+        <label for="taskDifficulty">Difficulty (1–5) *</label>
+        <select id="taskDifficulty">
+          <option value="1">1 - Very Easy</option>
+          <option value="2">2 - Easy</option>
+          <option value="3" selected>3 - Moderate</option>
+          <option value="4">4 - Hard</option>
+          <option value="5">5 - Very Hard</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="taskPriority">Priority *</label>
+        <select id="taskPriority">
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+          <option value="critical">Critical</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="taskStatus">Status</label>
+        <select id="taskStatus">
+          <option value="pending">Pending</option>
+          <option value="in_progress">In Progress</option>
+          <option value="completed">Completed</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label for="taskDesc">Description</label>
+        <textarea id="taskDesc" placeholder="Add notes, chapters covered, or deliverable details..."></textarea>
+      </div>
+      <div class="form-group full modal-footer" style="margin-top:6px;">
+        <button type="button" class="btn btn-outline" data-close-modal="taskModal">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="saveTaskBtn">Save Task</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/tasks.js') }}" defer></script>
+{% endblock %}

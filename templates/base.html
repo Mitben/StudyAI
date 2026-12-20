@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}StudySync{% endblock %} · AI-Based Study Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Overlay (Mobile) -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">
+          <i data-lucide="sparkles"></i>
+        </div>
+        <div class="brand-text">
+          <strong>StudySync</strong>
+          <span>AI-Based Study Planner</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main navigation">
+        <div class="nav-section-label">Overview</div>
+        <a href="{{ url_for('pages.dashboard') }}" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+          <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('pages.scheduler') }}" class="nav-link {% if active_page == 'scheduler' %}active{% endif %}">
+          <i data-lucide="calendar-clock"></i><span>Study Scheduler</span>
+        </a>
+
+        <div class="nav-section-label">Academic Planning</div>
+        <a href="{{ url_for('pages.subjects') }}" class="nav-link {% if active_page == 'subjects' %}active{% endif %}">
+          <i data-lucide="book-open"></i><span>Subjects &amp; Syllabus</span>
+        </a>
+        <a href="{{ url_for('pages.tasks') }}" class="nav-link {% if active_page == 'tasks' %}active{% endif %}">
+          <i data-lucide="check-square"></i><span>Tasks</span>
+        </a>
+        <a href="{{ url_for('pages.revisions') }}" class="nav-link {% if active_page == 'revisions' %}active{% endif %}">
+          <i data-lucide="repeat"></i><span>Spaced Revision</span>
+        </a>
+
+        <div class="nav-section-label">Tracking &amp; Insights</div>
+        <a href="{{ url_for('pages.progress') }}" class="nav-link {% if active_page == 'progress' %}active{% endif %}">
+          <i data-lucide="activity"></i><span>Progress Tracker</span>
+        </a>
+        <a href="{{ url_for('pages.analytics') }}" class="nav-link {% if active_page == 'analytics' %}active{% endif %}">
+          <i data-lucide="bar-chart-3"></i><span>Analytics</span>
+        </a>
+
+        <div class="nav-section-label">Preferences</div>
+        <a href="{{ url_for('pages.profile') }}" class="nav-link {% if active_page == 'profile' %}active{% endif %}">
+          <i data-lucide="user-circle"></i><span>Student Profile</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        {% if is_fresh_mode %}
+        <div class="sidebar-note">
+          First-time student workspace (empty SQLite database). Demo data is safely preserved.
+        </div>
+        <a href="{{ url_for('pages.reset_blank_workspace') }}" class="btn-reset-demo">
+          <i data-lucide="eraser"></i><span>Reset Blank View</span>
+        </a>
+        <a href="{{ url_for('pages.demo_dashboard') }}" class="btn-reset-demo">
+          <i data-lucide="database"></i><span>Switch to Demo Workspace</span>
+        </a>
+        {% elif is_demo_mode %}
+        <div class="sidebar-note">
+          Interactive Demo Workspace · Changes here are isolated to your browser session.
+        </div>
+        {% if allow_blank_preview %}
+        <a href="{{ url_for('pages.blank_dashboard') }}" class="btn-reset-demo">
+          <i data-lucide="sparkles"></i><span>Preview Blank View</span>
+        </a>
+        {% endif %}
+        <button id="resetDemoBtn" type="button" class="btn-reset-demo">
+          <i data-lucide="rotate-ccw"></i><span>Reset My Demo</span>
+        </button>
+        {% else %}
+        <div class="sidebar-note">
+          Rule-based planner with adaptive history adjustment &amp; persistent storage.
+        </div>
+        {% endif %}
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Toggle menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <div>
+            <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+            <div class="page-subtitle">{% block page_subtitle %}Stay organized and consistent every week{% endblock %}</div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          {% block topbar_actions %}{% endblock %}
+        </div>
+      </header>
+
+      <main class="page-content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <!-- Reusable Confirm Modal -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel" style="max-width: 420px;">
+      <div class="modal-header">
+        <h3 id="confirmModalTitle" class="card-title">Confirm Action</h3>
+        <button type="button" class="btn btn-icon btn-outline" data-close-modal="confirmModal">&times;</button>
+      </div>
+      <p id="confirmModalMessage" style="color: var(--text-muted); font-size: 13.75px;"></p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="confirmModal">Cancel</button>
+        <button type="button" id="confirmModalProceed" class="btn btn-primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

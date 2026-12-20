@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Progress Tracker{% endblock %}
+{% block page_title %}Progress Tracker{% endblock %}
+{% block page_subtitle %}Track completed, partial, and skipped sessions — actual study time powers adaptive planning{% endblock %}
+
+{% block content %}
+<div class="grid grid-4 mb-16">
+  <div class="stat-card">
+    <div>
+      <div class="stat-label">Completed Sessions</div>
+      <div id="progCompleted" class="stat-value">0</div>
+    </div>
+    <div class="stat-icon teal"><i data-lucide="check-check"></i></div>
+  </div>
+  <div class="stat-card">
+    <div>
+      <div class="stat-label">Pending / Scheduled</div>
+      <div id="progScheduled" class="stat-value">0</div>
+    </div>
+    <div class="stat-icon purple"><i data-lucide="clock-3"></i></div>
+  </div>
+  <div class="stat-card">
+    <div>
+      <div class="stat-label">Skipped / Partial</div>
+      <div id="progMissed" class="stat-value">0</div>
+    </div>
+    <div class="stat-icon amber"><i data-lucide="alert-triangle"></i></div>
+  </div>
+  <div class="stat-card">
+    <div>
+      <div class="stat-label">Actual vs Planned Time</div>
+      <div id="progActualHours" class="stat-value">0h</div>
+      <div id="progPlannedMeta" class="stat-meta">of 0h logged planned</div>
+    </div>
+    <div class="stat-icon navy"><i data-lucide="timer"></i></div>
+  </div>
+</div>
+
+<div class="grid grid-2 mb-16">
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title"><i data-lucide="bar-chart-2"></i>Planned vs Actual by Subject</h3>
+        <div class="card-subtitle">Total logged minutes per subject</div>
+      </div>
+    </div>
+    <div class="chart-box sm">
+      <canvas id="subjectPlannedActualChart"></canvas>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title"><i data-lucide="pie-chart"></i>Session Outcome Breakdown</h3>
+        <div class="card-subtitle">Distribution of all stored study sessions</div>
+      </div>
+    </div>
+    <div class="chart-box sm">
+      <canvas id="sessionStatusChart"></canvas>
+    </div>
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title"><i data-lucide="list-checks"></i>Study Sessions Log</h3>
+      <div class="card-subtitle">Mark sessions as completed, partially completed, or skipped — missed time can be rescheduled with one click</div>
+    </div>
+    <div class="filter-bar">
+      <select id="progStatusFilter" aria-label="Filter sessions">
+        <option value="all">All Sessions</option>
+        <option value="scheduled">Scheduled (Pending)</option>
+        <option value="completed">Completed</option>
+        <option value="partial">Partial</option>
+        <option value="skipped">Skipped</option>
+      </select>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date &amp; Time</th>
+          <th>Session</th>
+          <th>Subject</th>
+          <th>Planned</th>
+          <th>Actual</th>
+          <th>Status</th>
+          <th style="text-align:right;">Quick Actions</th>
+        </tr>
+      </thead>
+      <tbody id="progressTableBody">
+        <tr><td colspan="7" class="empty-state">Loading sessions...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/progress.js') }}" defer></script>
+{% endblock %}

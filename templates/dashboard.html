@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Overview of your study schedule, tasks, and weekly progress{% endblock %}
+
+{% block topbar_actions %}
+  <button id="dashGenerateBtn" type="button" class="btn btn-primary">
+    <i data-lucide="calendar-plus"></i><span>Generate Schedule</span>
+  </button>
+{% endblock %}
+
+{% block content %}
+<div class="welcome-strip">
+  <div>
+    <h2 id="welcomeHeading">Welcome to StudySync!</h2>
+    <p id="welcomeSubtext">Loading your study workspace...</p>
+  </div>
+  <div id="welcomeActions" style="display:flex; gap:10px; flex-wrap:wrap;">
+    <a href="{{ url_for('pages.tasks') }}" class="btn btn-outline" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.22);">
+      <i data-lucide="plus"></i><span>Add Task</span>
+    </a>
+    <a href="{{ url_for('pages.scheduler') }}" class="btn btn-primary">
+      <i data-lucide="calendar-days"></i><span>View Timetable</span>
+    </a>
+  </div>
+</div>
+
+<!-- KPI Row -->
+<div class="grid grid-4 mt-20">
+  <div class="stat-card">
+    <div>
+      <div class="stat-label">Pending Tasks</div>
+      <div id="statPending" class="stat-value">0</div>
+      <div id="statOverdueMeta" class="stat-meta">0 overdue</div>
+    </div>
+    <div class="stat-icon purple"><i data-lucide="list-todo"></i></div>
+  </div>
+  <div class="stat-card">
+    <div>
+      <div class="stat-label">Completed Tasks</div>
+      <div id="statCompleted" class="stat-value">0</div>
+      <div class="stat-meta">Across all subjects</div>
+    </div>
+    <div class="stat-icon teal"><i data-lucide="check-circle-2"></i></div>
+  </div>
+  <div class="stat-card">
+    <div>
+      <div class="stat-label">Study Time (7 Days)</div>
+      <div id="statWeeklyHours" class="stat-value">0h</div>
+      <div id="statPlannedMeta" class="stat-meta">vs 0h planned</div>
+    </div>
+    <div class="stat-icon navy"><i data-lucide="clock"></i></div>
+  </div>
+  <div class="stat-card">
+    <div>
+      <div class="stat-label">Syllabus Completed</div>
+      <div id="statSyllabusPct" class="stat-value">0%</div>
+      <div id="statTopicsMeta" class="stat-meta">0 / 0 topics · 0 rev due</div>
+    </div>
+    <div class="stat-icon amber"><i data-lucide="book-check"></i></div>
+  </div>
+</div>
+
+<!-- Main Dashboard Grid -->
+<div class="grid grid-dashboard mt-20">
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title"><i data-lucide="sun"></i>Today's Study Schedule</h3>
+        <div id="todayMeta" class="card-subtitle">Scheduled focus blocks and revisions</div>
+      </div>
+      <a href="{{ url_for('pages.progress') }}" class="btn btn-outline btn-sm">Log Progress</a>
+    </div>
+    <div id="todayScheduleList" class="session-list">
+      <div class="empty-state">Loading today's sessions...</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title"><i data-lucide="trending-up"></i>Weekly Study Progress</h3>
+        <div class="card-subtitle">Planned vs actual hours (past 7 days)</div>
+      </div>
+    </div>
+    <div class="chart-box" id="weeklyChartContainer">
+      <canvas id="weeklyProgressChart"></canvas>
+      <div id="weeklyChartEmpty" class="empty-state" style="display:none; height:100%; align-items:center; justify-content:center; flex-direction:column; gap:10px;">
+        <i data-lucide="bar-chart-3" style="width:28px; height:28px; color:var(--text-light);"></i>
+        <div>No study progress yet. Your weekly study chart will appear here after you generate a schedule and complete sessions.</div>
+        <a href="/profile" class="btn btn-outline btn-sm">Set Study Availability</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="grid grid-dashboard mt-20">
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title"><i data-lucide="layers"></i>Subject-Wise Progress</h3>
+        <div class="card-subtitle">Completed syllabus topics per subject</div>
+      </div>
+      <a href="{{ url_for('pages.subjects') }}" class="btn btn-outline btn-sm">Manage Syllabus</a>
+    </div>
+    <div id="subjectProgressList" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="empty-state">Loading subjects...</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title"><i data-lucide="calendar-alert"></i>Upcoming Deadlines</h3>
+        <div class="card-subtitle">Nearest pending academic tasks</div>
+      </div>
+      <a href="{{ url_for('pages.tasks') }}" class="btn btn-outline btn-sm">All Tasks</a>
+    </div>
+    <div id="upcomingDeadlinesList" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="empty-state">Loading upcoming deadlines...</div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+{% endblock %}

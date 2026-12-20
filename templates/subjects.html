@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Subjects & Syllabus{% endblock %}
+{% block page_title %}Subjects &amp; Syllabus{% endblock %}
+{% block page_subtitle %}Manage subjects, chapters, topics, estimated duration, and automatic spaced revisions{% endblock %}
+
+{% block topbar_actions %}
+  <button id="openAddTopicBtn" type="button" class="btn btn-outline">
+    <i data-lucide="file-plus-2"></i><span>Add Topic</span>
+  </button>
+  <button id="openAddSubjectBtn" type="button" class="btn btn-primary">
+    <i data-lucide="plus"></i><span>Add Subject</span>
+  </button>
+{% endblock %}
+
+{% block content %}
+<div class="info-banner mb-16">
+  <i data-lucide="repeat" style="flex-shrink:0; margin-top:2px;"></i>
+  <div>
+    Checking off a topic automatically creates follow-up <strong>Spaced Revision</strong> reminders based on your configured intervals (default: 1, 3, and 7 days).
+  </div>
+</div>
+
+<div id="subjectsContainer" style="display:flex; flex-direction:column; gap:14px;">
+  <div class="card"><div class="empty-state">Loading subjects and syllabus...</div></div>
+</div>
+
+<!-- Add Subject Modal -->
+<div id="subjectModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3 class="card-title">Add New Subject</h3>
+      <button type="button" class="btn btn-icon btn-outline" data-close-modal="subjectModal">&times;</button>
+    </div>
+    <form id="subjectForm" class="form-grid">
+      <div class="form-group full">
+        <label for="subjName">Subject Name *</label>
+        <input id="subjName" type="text" required placeholder="e.g., Artificial Intelligence" />
+      </div>
+      <div class="form-group">
+        <label for="subjCode">Subject Code</label>
+        <input id="subjCode" type="text" placeholder="e.g., CS401" />
+      </div>
+      <div class="form-group">
+        <label for="subjGrade">Target Grade</label>
+        <input id="subjGrade" type="text" placeholder="e.g., A+" />
+      </div>
+      <div class="form-group">
+        <label for="subjDiff">Difficulty Level (1–5)</label>
+        <select id="subjDiff">
+          <option value="1">1 - Very Easy</option>
+          <option value="2">2 - Easy</option>
+          <option value="3" selected>3 - Moderate</option>
+          <option value="4">4 - Hard</option>
+          <option value="5">5 - Very Hard</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="subjColor">Accent Color</label>
+        <select id="subjColor">
+          <option value="#1E3A5F">Deep Navy</option>
+          <option value="#6C5CE7" selected>Muted Purple</option>
+          <option value="#3B82A6">Steel Blue</option>
+          <option value="#2F7D6D">Muted Teal</option>
+          <option value="#8A5A9E">Soft Plum</option>
+          <option value="#5B6EA6">Slate Indigo</option>
+        </select>
+      </div>
+      <div class="form-group full modal-footer" style="margin-top:8px;">
+        <button type="button" class="btn btn-outline" data-close-modal="subjectModal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add Subject</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add Topic Modal -->
+<div id="topicModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3 class="card-title">Add Chapter / Topic</h3>
+      <button type="button" class="btn btn-icon btn-outline" data-close-modal="topicModal">&times;</button>
+    </div>
+    <form id="topicForm" class="form-grid">
+      <div class="form-group full">
+        <label for="topicSubjectId">Subject *</label>
+        <select id="topicSubjectId" required></select>
+      </div>
+      <div class="form-group full">
+        <label for="topicChapter">Chapter / Unit *</label>
+        <input id="topicChapter" type="text" required placeholder="e.g., Unit 2: Graph Algorithms" />
+      </div>
+      <div class="form-group full">
+        <label for="topicTitle">Topic Title *</label>
+        <input id="topicTitle" type="text" required placeholder="e.g., Bellman-Ford Shortest Path" />
+      </div>
+      <div class="form-group">
+        <label for="topicDifficulty">Difficulty (1–5)</label>
+        <select id="topicDifficulty">
+          <option value="1">1 - Easy</option>
+          <option value="2">2 - Fair</option>
+          <option value="3" selected>3 - Moderate</option>
+          <option value="4">4 - Hard</option>
+          <option value="5">5 - Very Hard</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="topicMinutes">Estimated Study Duration (min)</label>
+        <input id="topicMinutes" type="number" min="10" max="600" value="60" required />
+      </div>
+      <div class="form-group full modal-footer" style="margin-top:8px;">
+        <button type="button" class="btn btn-outline" data-close-modal="topicModal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add Topic</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/subjects.js') }}" defer></script>
+{% endblock %}

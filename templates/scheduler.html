@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Study Scheduler{% endblock %}
+{% block page_title %}Personalized Study Scheduler{% endblock %}
+{% block page_subtitle %}Conflict-free weekly timetable with transparent rule-based prioritization &amp; adaptive history adjustment{% endblock %}
+
+{% block topbar_actions %}
+  <button id="regenerateScheduleBtn" type="button" class="btn btn-primary">
+    <i data-lucide="sparkles"></i><span>Regenerate Weekly Schedule</span>
+  </button>
+{% endblock %}
+
+{% block content %}
+<div class="info-banner purple mb-16">
+  <i data-lucide="cpu" style="flex-shrink:0; margin-top:2px;"></i>
+  <div>
+    <strong>How scheduling works:</strong> This rule-based engine scores each pending task using <strong>Deadline Urgency</strong> (0–40), <strong>Priority</strong> (0–25), <strong>Difficulty</strong> (0–20 + focus bonus), <strong>Category</strong> (0–10), <strong>Missed-Session Boost</strong> (0–15), and <strong>Size</strong> (0–5). It packs sessions without overlaps, inserts automatic breaks, weaves in due spaced revisions, and adjusts durations from your real study history. Click any session block to inspect its score or update its status.
+  </div>
+</div>
+
+<!-- Controls -->
+<section class="card mb-16">
+  <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <label for="scheduleStartDate" style="margin:0;">Start Date:</label>
+      <input id="scheduleStartDate" type="date" style="width:auto;" />
+      <span id="scheduleMeta" class="badge badge-navy">Loading...</span>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:12px; color:var(--text-muted);">
+      <span><span class="badge badge-purple">Study</span></span>
+      <span><span class="badge badge-teal">Revision</span></span>
+      <span><span class="badge badge-amber">Rescheduled</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- 7-Day Timetable Grid -->
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title"><i data-lucide="calendar-days"></i>Weekly Timetable</h3>
+      <div class="card-subtitle">Click a block to view why it was prioritized, log completion, or adaptively reschedule</div>
+    </div>
+  </div>
+  <div id="timetableGrid" class="timetable-grid">
+    <div class="empty-state" style="grid-column: 1 / -1;">Loading timetable...</div>
+  </div>
+</section>
+
+<!-- Adaptive History Adjustment Table -->
+<section class="card mt-20">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title"><i data-lucide="sliders"></i>Adaptive Duration Adjustment (from Study History)</h3>
+      <div class="card-subtitle">Automatically adjusts future task estimates when a subject consistently takes longer or shorter than planned (requires ≥ 2 logged sessions)</div>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Subject</th>
+          <th>Logged Sessions</th>
+          <th>Avg Planned vs Actual</th>
+          <th>Adjustment Factor</th>
+          <th>Explanation</th>
+        </tr>
+      </thead>
+      <tbody id="adaptiveReportBody">
+        <tr><td colspan="5" class="empty-state">Loading adaptive history...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Session Detail & Quick Status Modal -->
+<div id="sessionModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3 id="sessModalTitle" class="card-title">Study Session</h3>
+      <button type="button" class="btn btn-icon btn-outline" data-close-modal="sessionModal">&times;</button>
+    </div>
+    <div id="sessModalMeta" style="font-size:13px; color:var(--text-muted); margin-bottom:12px;"></div>
+    <div class="info-banner mb-16" id="sessPriorityBox"></div>
+
+    <form id="sessStatusForm" class="form-grid">
+      <input type="hidden" id="sessEditId" />
+      <div class="form-group">
+        <label for="sessStatusSelect">Update Status</label>
+        <select id="sessStatusSelect">
+          <option value="scheduled">Scheduled</option>
+          <option value="completed">Completed</option>
+          <option value="partial">Partially Completed</option>
+          <option value="skipped">Skipped (Missed)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="sessActualMinutes">Actual Study Time (min)</label>
+        <input id="sessActualMinutes" type="number" min="0" max="600" />
+      </div>
+      <div class="form-group full">
+        <label for="sessNotes">Session Notes</label>
+        <textarea id="sessNotes" placeholder="What did you cover or find challenging?"></textarea>
+      </div>
+      <div class="form-group full">
+        <label style="display:flex; align-items:center; gap:8px; font-weight:500; cursor:pointer;">
+          <input id="sessAutoReschedule" type="checkbox" checked style="width:16px; height:16px; accent-color:var(--purple);" />
+          If marked <strong>Skipped</strong> or <strong>Partial</strong>, automatically reschedule unfinished time without conflicts.
+        </label>
+      </div>
+      <div class="form-group full modal-footer" style="margin-top:6px;">
+        <button type="button" class="btn btn-outline" data-close-modal="sessionModal">Close</button>
+        <button type="submit" class="btn btn-primary">Save Status</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/scheduler.js') }}" defer></script>
+{% endblock %}

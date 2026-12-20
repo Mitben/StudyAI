@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Student Profile{% endblock %}
+{% block page_title %}Student Profile{% endblock %}
+{% block page_subtitle %}Personalize your study availability, focus timings, goals, and academic focus areas{% endblock %}
+
+{% block content %}
+<div class="grid grid-sidebar-split">
+  <section class="card" style="height:fit-content;">
+    <div style="display:flex; align-items:center; gap:14px; margin-bottom:16px;">
+      <div style="width:54px; height:54px; border-radius:14px; background:var(--navy); color:#fff; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700;" id="profileAvatar">
+        S
+      </div>
+      <div>
+        <h3 id="profilePreviewName" style="font-size:17px; color:var(--navy); font-weight:700;">Student</h3>
+        <div id="profilePreviewCourse" style="font-size:12.5px; color:var(--text-muted);">Course &amp; Academic Year</div>
+      </div>
+    </div>
+
+    <div class="info-banner purple mb-16">
+      <i data-lucide="info" style="flex-shrink:0; margin-top:2px;"></i>
+      <div>
+        The scheduling engine reads your <strong>daily available hours</strong>, <strong>preferred study window</strong>, <strong>focus block length</strong>, and <strong>difficulty areas</strong> every time it generates a timetable.
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
+      <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border); padding-bottom:8px;">
+        <span style="color:var(--text-muted);">Daily Availability</span>
+        <strong id="previewHours">—</strong>
+      </div>
+      <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border); padding-bottom:8px;">
+        <span style="color:var(--text-muted);">Preferred Window</span>
+        <strong id="previewWindow">—</strong>
+      </div>
+      <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border); padding-bottom:8px;">
+        <span style="color:var(--text-muted);">Session / Break</span>
+        <strong id="previewBlock">—</strong>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <span style="color:var(--text-muted);">Revision Intervals</span>
+        <strong id="previewRevisions">—</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title"><i data-lucide="user-cog"></i>Edit Academic Profile &amp; Preferences</h3>
+        <div class="card-subtitle">All updates persist immediately in SQLite</div>
+      </div>
+    </div>
+
+    <form id="profileForm" class="form-grid" novalidate>
+      <div class="form-group">
+        <label for="profName">Full Name *</label>
+        <input id="profName" type="text" required placeholder="e.g., Student Name" />
+      </div>
+      <div class="form-group">
+        <label for="profYear">Academic Year *</label>
+        <input id="profYear" type="text" required placeholder="e.g., 3rd Year (Semester VI)" />
+      </div>
+      <div class="form-group full">
+        <label for="profCourse">Course / Degree *</label>
+        <input id="profCourse" type="text" required placeholder="e.g., B.Tech Computer Science & Engineering" />
+      </div>
+      <div class="form-group full">
+        <label for="profSubjects">Enrolled Subjects Summary</label>
+        <input id="profSubjects" type="text" placeholder="Automatically synced from Subjects & Syllabus" />
+        <span class="field-hint">Manage individual subjects, chapters, and topics in the Subjects &amp; Syllabus section.</span>
+      </div>
+      <div class="form-group">
+        <label for="profHours">Daily Available Study Hours *</label>
+        <input id="profHours" type="number" step="0.5" min="0.5" max="14" required />
+      </div>
+      <div class="form-group">
+        <label for="profTimingLabel">Preferred Study Timing</label>
+        <select id="profTimingLabel">
+          <option value="Morning">Morning</option>
+          <option value="Afternoon">Afternoon</option>
+          <option value="Evening">Evening</option>
+          <option value="Morning & Early Evening">Morning &amp; Early Evening</option>
+          <option value="Flexible">Flexible</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="profStartTime">Preferred Start Time *</label>
+        <input id="profStartTime" type="time" required />
+      </div>
+      <div class="form-group">
+        <label for="profEndTime">Preferred End Time *</label>
+        <input id="profEndTime" type="time" required />
+      </div>
+      <div class="form-group">
+        <label for="profBlockMin">Focus Block Length (minutes)</label>
+        <input id="profBlockMin" type="number" min="25" max="120" step="5" required />
+      </div>
+      <div class="form-group">
+        <label for="profBreakMin">Break Between Blocks (minutes)</label>
+        <input id="profBreakMin" type="number" min="5" max="30" step="5" required />
+      </div>
+      <div class="form-group full">
+        <label for="profTargets">Target Grades / Academic Goals</label>
+        <input id="profTargets" type="text" placeholder="e.g., 8.8+ CGPA / A+ in core subjects" />
+      </div>
+      <div class="form-group full">
+        <label for="profDifficulty">Areas of Academic Difficulty (comma-separated)</label>
+        <textarea id="profDifficulty" placeholder="e.g., Dynamic Programming, Database Normalization, Deadlocks"></textarea>
+        <span class="field-hint">Tasks matching these keywords receive a transparent +3 focus-area bonus in the scheduler.</span>
+      </div>
+      <div class="form-group full">
+        <label for="profRevIntervals">Spaced Revision Intervals (days, comma-separated)</label>
+        <input id="profRevIntervals" type="text" placeholder="1,3,7" />
+        <span class="field-hint">Default: 1,3,7 (schedules follow-up revision 1 day, 3 days, and 7 days after topic completion).</span>
+      </div>
+
+      <div class="form-group full" style="flex-direction:row; justify-content:flex-end; gap:10px; margin-top:6px;">
+        <button type="submit" class="btn btn-primary" id="saveProfileBtn">
+          <i data-lucide="save"></i><span>Save Profile</span>
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/profile.js') }}" defer></script>
+{% endblock %}
